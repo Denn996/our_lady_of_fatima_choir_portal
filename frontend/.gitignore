@@ -1,0 +1,14 @@
+node_modules/
+dist/
+build/
+coverage/
+.cache/
+.vite/
+
+.env
+.env.*
+!.env.example
+.env.*.local
+
+.DS_Store
+Thumbs.db
