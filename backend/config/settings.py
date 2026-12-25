@@ -19,7 +19,7 @@ ALLOWED_HOSTS = [
     h.strip()
     for h in os.getenv(
         "ALLOWED_HOSTS",
-        "localhost,127.0.0.1,our-lady-of-fatima.vercel.app",
+        "localhost,127.0.0.1,fatima-choir.vercel.app",
     ).split(",")
     if h.strip()
 ]
@@ -130,7 +130,7 @@ CORS_ALLOWED_ORIGINS = [
     for o in os.getenv(
         "CORS_ALLOWED_ORIGINS",
         "http://localhost:5173,http://127.0.0.1:5173,"
-        "https://our-lady-of-fatima.vercel.app",
+        "https://fatima-choir.vercel.app",
     ).split(",")
     if o.strip()
 ]
@@ -140,7 +140,7 @@ CSRF_TRUSTED_ORIGINS = [
     for o in os.getenv(
         "CSRF_TRUSTED_ORIGINS",
         "http://localhost:5173,http://127.0.0.1:5173,"
-        "https://our-lady-of-fatima.vercel.app",
+        "https://fatima-choir.vercel.app",
     ).split(",")
     if o.strip()
 ]

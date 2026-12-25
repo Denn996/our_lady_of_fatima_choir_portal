@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { LogIn, Music2 } from "lucide-react";
+import { LogIn } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import { extractErrorMessage } from "../api/client";
@@ -94,15 +94,6 @@ export function LoginPage() {
             {submitting ? "Signing in…" : "Sign In to Portal"}
           </button>
         </form>
-
-        <div className="mt-6 rounded-xl bg-[#faf8f4] border border-[#e7e0d2] p-3.5 text-xs text-[#0f2544]/80">
-          <div className="font-semibold flex items-center gap-1.5 mb-1">
-            <Music2 className="w-3.5 h-3.5 text-[#c89b3c]" /> Demo Accounts (Local Dev)
-          </div>
-          <div>Admin: <code>admin</code> / <code>ChangeMe123!</code></div>
-          <div>Trainer: <code>choirmaster</code> / <code>Trainer123!</code></div>
-          <div>Member: <code>mary_w</code> / <code>Member123!</code></div>
-        </div>
 
         <p className="text-center text-sm text-[#1e242b]/70 mt-6">
           New to Our Lady of Fatima Choir?{" "}
