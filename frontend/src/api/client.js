@@ -134,14 +134,23 @@ export function unwrapResults(data) {
  */
 export function extractErrorMessage(err, fallback = "Something went wrong. Please try again.") {
   const data = err?.response?.data;
-  if (!data) return err?.message || fallback;
+  if (!data) {
+    if (err?.code === "ERR_NETWORK") {
+      return "Cannot reach the server. Please check your connection and try again.";
+    }
+    return err?.message || fallback;
+  }
   if (typeof data === "string") return data;
   if (data.detail) return data.detail;
   if (data.non_field_errors?.length) return data.non_field_errors[0];
   const firstKey = Object.keys(data)[0];
   if (firstKey) {
     const val = data[firstKey];
-    const text = Array.isArray(val) ? val[0] : String(val);
+    const text = Array.isArray(val)
+      ? val.map((item) => (typeof item === "string" ? item : JSON.stringify(item))).join(" ")
+      : typeof val === "string"
+        ? val
+        : JSON.stringify(val);
     return `${firstKey.replace(/_/g, " ")}: ${text}`;
   }
   return fallback;
