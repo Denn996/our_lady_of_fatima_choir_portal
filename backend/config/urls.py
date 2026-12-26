@@ -1,3 +1,5 @@
+import io
+import os
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
@@ -17,6 +19,17 @@ def health_check(request):
 
 def media_file(request, path):
     from pathlib import Path
+
+    if getattr(settings, "VERCEL", False) or os.getenv("VERCEL"):
+        from choir.models import StoredMedia
+
+        stored = StoredMedia.objects.filter(name=path).first()
+        if not stored:
+            raise Http404("The requested media file was not found.")
+        return FileResponse(
+            io.BytesIO(bytes(stored.content)),
+            content_type=stored.content_type or "application/octet-stream",
+        )
 
     media_root = Path(settings.MEDIA_ROOT).resolve()
     media_path = (media_root / path).resolve()

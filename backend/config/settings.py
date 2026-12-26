@@ -142,9 +142,15 @@ STATIC_URL = "/static/"
 STATIC_ROOT = Path("/tmp/staticfiles") if os.getenv("VERCEL") else BASE_DIR / "staticfiles"
 STATIC_ROOT.mkdir(parents=True, exist_ok=True)
 STORAGES = {
-    "default": {
+    "default": (
+    {
+        "BACKEND": "config.storage.DatabaseMediaStorage",
+    }
+    if os.getenv("VERCEL")
+    else {
         "BACKEND": "django.core.files.storage.FileSystemStorage",
-    },
+    }
+    ),
     "staticfiles": {
         "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
     },

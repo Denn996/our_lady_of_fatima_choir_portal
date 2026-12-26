@@ -9,6 +9,14 @@ from .validators import (
 )
 
 
+class StoredMedia(models.Model):
+    name = models.CharField(max_length=500, primary_key=True)
+    content = models.BinaryField()
+    content_type = models.CharField(max_length=100, blank=True)
+    size = models.PositiveBigIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+
 class Leader(models.Model):
     full_name = models.CharField(max_length=150)
     title = models.CharField(
