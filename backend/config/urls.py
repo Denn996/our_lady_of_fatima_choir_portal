@@ -1,7 +1,7 @@
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
-from django.http import JsonResponse
+from django.http import FileResponse, Http404, JsonResponse
 from django.urls import include, path
 
 
@@ -15,11 +15,22 @@ def health_check(request):
     )
 
 
+def media_file(request, path):
+    from pathlib import Path
+
+    media_root = Path(settings.MEDIA_ROOT).resolve()
+    media_path = (media_root / path).resolve()
+    if media_root not in media_path.parents or not media_path.is_file():
+        raise Http404("The requested media file was not found.")
+    return FileResponse(media_path.open("rb"))
+
+
 urlpatterns = [
     path("django-admin/", admin.site.urls),
     path("api/health/", health_check, name="health-check"),
     path("api/auth/", include("accounts.urls")),
     path("api/", include("choir.urls")),
+    path("media/<path:path>", media_file, name="media-file"),
 ]
 
 if settings.DEBUG:
