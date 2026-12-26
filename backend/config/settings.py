@@ -13,13 +13,16 @@ load_dotenv(BASE_DIR.parent / ".env.local")
 SECRET_KEY = os.getenv(
     "SECRET_KEY", "django-insecure-fatima-choir-dev-change-in-production"
 )
-DEBUG = os.getenv("DEBUG", "True").lower() in ("true", "1", "yes")
+DEBUG = os.getenv("DEBUG", "False").lower() in ("true", "1", "yes")
+
+DEFAULT_VERCEL_HOST = "fatima-choir-denn996.vercel.app"
+DEFAULT_VERCEL_ORIGIN = f"https://{DEFAULT_VERCEL_HOST}"
 
 ALLOWED_HOSTS = [
     h.strip()
     for h in os.getenv(
         "ALLOWED_HOSTS",
-        "localhost,127.0.0.1,fatima-choir.vercel.app",
+        f"localhost,127.0.0.1,.vercel.app,{DEFAULT_VERCEL_HOST}",
     ).split(",")
     if h.strip()
 ]
@@ -72,17 +75,32 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 
-# Database: Neon PostgreSQL when DATABASE_URL is configured; SQLite fallback for local dev
-DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
-DATABASE_URL = DATABASE_URL.replace("\\\"", "\"").replace("\\'", "'")
-DATABASE_URL = DATABASE_URL.strip().strip("\"'")
-if "postgresql://" in DATABASE_URL:
-    DATABASE_URL = "postgresql://" + DATABASE_URL.split("postgresql://", 1)[1].strip().strip("\"'")
-elif "postgres://" in DATABASE_URL:
-    DATABASE_URL = "postgres://" + DATABASE_URL.split("postgres://", 1)[1].strip().strip("\"'")
+
+def _normalize_database_url(raw_url: str) -> str:
+    value = (raw_url or "").strip()
+    if not value:
+        return ""
+    value = value.replace('\\"', '"').replace("\\'", "'").strip().strip("\"'")
+    for scheme in ("postgresql://", "postgres://"):
+        if scheme in value:
+            value = scheme + value.split(scheme, 1)[1].strip().strip("\"'")
+            break
+    if not value.startswith(("postgresql://", "postgres://")):
+        return ""
+    return value
+
+
+DATABASE_URL = _normalize_database_url(os.getenv("DATABASE_URL", ""))
+
 if DATABASE_URL:
     parsed_database = urlparse(DATABASE_URL)
     parsed_options = parse_qs(parsed_database.query)
+    db_options = {
+        "sslmode": parsed_options.get("sslmode", ["require"])[0],
+    }
+    if "channel_binding" in parsed_options:
+        db_options["channel_binding"] = parsed_options["channel_binding"][0]
+
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.postgresql",
@@ -90,21 +108,18 @@ if DATABASE_URL:
             "USER": unquote(parsed_database.username or ""),
             "PASSWORD": unquote(parsed_database.password or ""),
             "HOST": parsed_database.hostname or "",
-            "PORT": parsed_database.port or "",
+            "PORT": parsed_database.port or 5432,
             "CONN_MAX_AGE": 600,
             "CONN_HEALTH_CHECKS": True,
-            "OPTIONS": {
-                "sslmode": parsed_options.get("sslmode", ["require"])[0],
-                "channel_binding": parsed_options.get("channel_binding", ["prefer"])[0],
-            },
+            "OPTIONS": db_options,
         }
     }
-    DATABASE_ENGINE_LABEL = "neon-postgresql"
+    DATABASE_ENGINE_LABEL = "postgresql"
 else:
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.sqlite3",
-            "NAME": BASE_DIR / "db.sqlite3",
+            "NAME": "/tmp/db.sqlite3" if os.getenv("VERCEL") else BASE_DIR / "db.sqlite3",
         }
     }
     DATABASE_ENGINE_LABEL = "sqlite-dev-fallback"
@@ -125,6 +140,15 @@ USE_TZ = True
 
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+STATIC_ROOT.mkdir(parents=True, exist_ok=True)
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
+    },
+}
 
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
@@ -142,21 +166,23 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # CORS & CSRF
 CORS_ALLOWED_ORIGINS = [
-    o.strip()
+    o.strip().rstrip("/")
     for o in os.getenv(
         "CORS_ALLOWED_ORIGINS",
-        "http://localhost:5173,http://127.0.0.1:5173,"
-        "https://fatima-choir.vercel.app",
+        f"http://localhost:5173,http://127.0.0.1:5173,{DEFAULT_VERCEL_ORIGIN}",
     ).split(",")
     if o.strip()
 ]
+CORS_ALLOWED_ORIGIN_REGEXES = [
+    r"^https://.*\.vercel\.app$",
+]
 CORS_ALLOW_CREDENTIALS = True
+
 CSRF_TRUSTED_ORIGINS = [
-    o.strip()
+    o.strip().rstrip("/")
     for o in os.getenv(
         "CSRF_TRUSTED_ORIGINS",
-        "http://localhost:5173,http://127.0.0.1:5173,"
-        "https://fatima-choir.vercel.app",
+        f"http://localhost:5173,http://127.0.0.1:5173,{DEFAULT_VERCEL_ORIGIN},https://*.vercel.app",
     ).split(",")
     if o.strip()
 ]
@@ -187,3 +213,4 @@ if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
+
