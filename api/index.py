@@ -35,8 +35,12 @@ def startup_error_app(environ, start_response):
 app = startup_error_app
 
 try:
+    import django
+    import django.core.management
     from django.core.wsgi import get_wsgi_application
 
+    django.setup()
+    django.core.management.call_command("migrate", interactive=False, verbosity=0)
     app = get_wsgi_application()
 except Exception as exc:
     startup_error_detail = f"{type(exc).__name__}: {exc}"
