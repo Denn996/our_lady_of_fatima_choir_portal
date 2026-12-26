@@ -18,7 +18,39 @@
       "destination": "/api/index.py"
     },
     {
-      "source": "/((?!api(?:/|$)|django-admin(?:/|$)|media(?:/|$)|assets(?:/|$)|favicon.svg).*)",
+      "source": "/login",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/register",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/portal",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/music",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/notes",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/gallery",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/events",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/leaders",
       "destination": "/index.html"
     }
   ]
