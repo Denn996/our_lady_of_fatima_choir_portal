@@ -142,7 +142,7 @@ export function extractErrorMessage(err, fallback = "Something went wrong. Pleas
   }
   if (typeof data === "string") {
     if (data.includes("<title>Bad Request (400)") || data.includes("Bad Request")) {
-      return "The request was rejected by the server. Please refresh and sign in again.";
+      return `Upload rejected by the server (${err?.response?.status || 400}). Refresh the page, sign in again, and retry.`;
     }
     return data;
   }

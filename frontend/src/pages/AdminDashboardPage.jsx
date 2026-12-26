@@ -154,7 +154,6 @@ export function AdminDashboardPage() {
       const url = editId ? `${endpoint}${editId}/` : endpoint;
       const method = editId ? api.patch : api.post;
       await method(url, buildFormData(data), {
-        headers: { "Content-Type": "multipart/form-data" },
         onUploadProgress: (evt) => {
           if (evt.total) {
             setUploadProgress(Math.round((evt.loaded * 100) / evt.total));
