@@ -60,6 +60,10 @@
     {
       "source": "/leaders",
       "destination": "/index.html"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
     }
   ]
 }
