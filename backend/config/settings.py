@@ -74,6 +74,8 @@ ASGI_APPLICATION = "config.asgi.application"
 
 # Database: Neon PostgreSQL when DATABASE_URL is configured; SQLite fallback for local dev
 DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
+if len(DATABASE_URL) >= 2 and DATABASE_URL[0] == DATABASE_URL[-1] and DATABASE_URL[0] in "\"'":
+    DATABASE_URL = DATABASE_URL[1:-1].strip()
 if DATABASE_URL:
     DATABASES = {
         "default": dj_database_url.config(
