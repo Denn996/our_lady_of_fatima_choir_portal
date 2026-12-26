@@ -140,7 +140,12 @@ export function extractErrorMessage(err, fallback = "Something went wrong. Pleas
     }
     return err?.message || fallback;
   }
-  if (typeof data === "string") return data;
+  if (typeof data === "string") {
+    if (data.includes("<title>Bad Request (400)") || data.includes("Bad Request")) {
+      return "The request was rejected by the server. Please refresh and sign in again.";
+    }
+    return data;
+  }
   if (data.detail) return data.detail;
   if (data.non_field_errors?.length) return data.non_field_errors[0];
   const firstKey = Object.keys(data)[0];

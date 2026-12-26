@@ -1,5 +1,4 @@
 import io
-import os
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
@@ -20,7 +19,7 @@ def health_check(request):
 def media_file(request, path):
     from pathlib import Path
 
-    if getattr(settings, "VERCEL", False) or os.getenv("VERCEL"):
+    if getattr(settings, "DATABASES", {}).get("default", {}).get("ENGINE") == "django.db.backends.postgresql":
         from choir.models import StoredMedia
 
         stored = StoredMedia.objects.filter(name=path).first()
