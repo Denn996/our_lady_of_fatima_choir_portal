@@ -1,8 +1,8 @@
 import os
 from datetime import timedelta
 from pathlib import Path
+from urllib.parse import parse_qs, unquote, urlparse
 
-import dj_database_url
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -81,13 +81,23 @@ if "postgresql://" in DATABASE_URL:
 elif "postgres://" in DATABASE_URL:
     DATABASE_URL = "postgres://" + DATABASE_URL.split("postgres://", 1)[1].strip().strip("\"'")
 if DATABASE_URL:
+    parsed_database = urlparse(DATABASE_URL)
+    parsed_options = parse_qs(parsed_database.query)
     DATABASES = {
-        "default": dj_database_url.config(
-            default=DATABASE_URL,
-            conn_max_age=600,
-            conn_health_checks=True,
-            ssl_require=True,
-        )
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": unquote(parsed_database.path.lstrip("/")),
+            "USER": unquote(parsed_database.username or ""),
+            "PASSWORD": unquote(parsed_database.password or ""),
+            "HOST": parsed_database.hostname or "",
+            "PORT": parsed_database.port or "",
+            "CONN_MAX_AGE": 600,
+            "CONN_HEALTH_CHECKS": True,
+            "OPTIONS": {
+                "sslmode": parsed_options.get("sslmode", ["require"])[0],
+                "channel_binding": parsed_options.get("channel_binding", ["prefer"])[0],
+            },
+        }
     }
     DATABASE_ENGINE_LABEL = "neon-postgresql"
 else:
