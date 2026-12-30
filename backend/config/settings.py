@@ -141,16 +141,21 @@ USE_TZ = True
 STATIC_URL = "/static/"
 STATIC_ROOT = Path("/tmp/staticfiles") if os.getenv("VERCEL") else BASE_DIR / "staticfiles"
 STATIC_ROOT.mkdir(parents=True, exist_ok=True)
+USE_S3_MEDIA = bool(
+    os.getenv("AWS_ENDPOINT_URL_S3")
+    and os.getenv("AWS_ACCESS_KEY_ID")
+    and os.getenv("AWS_SECRET_ACCESS_KEY")
+)
 STORAGES = {
-    "default": (
-        {
-            "BACKEND": "config.storage.DatabaseMediaStorage",
-        }
-        if DATABASE_URL
-        else {
-            "BACKEND": "django.core.files.storage.FileSystemStorage",
-        }
-    ),
+    "default": {
+        "BACKEND": (
+            "config.storage.S3MediaStorage"
+            if USE_S3_MEDIA
+            else "config.storage.DatabaseMediaStorage"
+            if DATABASE_URL
+            else "django.core.files.storage.FileSystemStorage"
+        )
+    },
     "staticfiles": {
         "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
     },
