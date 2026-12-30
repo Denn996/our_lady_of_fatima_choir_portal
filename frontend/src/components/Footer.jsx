@@ -65,15 +65,15 @@ export function Footer() {
             <ul className="space-y-3 text-sm text-[#faf8f4]/75">
               <li className="flex items-start gap-2.5">
                 <MapPin className="w-4 h-4 text-[#e0b85a] shrink-0 mt-0.5" />
-                <span>Taita Taveta University (AB2-003) &amp; St. Augustine Chaplaincy Catholic Church, Voi</span>
+                <span>Taita Taveta University (AB2-003) &amp; St. Augustine Chaplaincy Catholic Church, Vindo</span>
               </li>
               <li className="flex items-start gap-2.5">
                 <Clock className="w-4 h-4 text-[#e0b85a] shrink-0 mt-0.5" />
-                <span>Tue &amp; Thu: 5:30–7:30 PM • Sat: 2:00–4:30 PM</span>
+                <span>Tue &amp; Thu: 7:30–9:00 PM • Sat: 2:00–5:00 PM</span>
               </li>
               <li className="flex items-start gap-2.5">
                 <Music2 className="w-4 h-4 text-[#e0b85a] shrink-0 mt-0.5" />
-                <span>Sunday Mass Animation: 9:00 AM</span>
+                <span>Sunday Mass Animation: 10:30 AM</span>
               </li>
             </ul>
           </div>
