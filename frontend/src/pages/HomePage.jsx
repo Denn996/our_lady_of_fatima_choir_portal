@@ -32,6 +32,8 @@ export function HomePage() {
   const [leaders, setLeaders] = useState([]);
   const [recordings, setRecordings] = useState([]);
   const [heroImageIndex, setHeroImageIndex] = useState(0);
+  const [sectionImageIndex, setSectionImageIndex] = useState(0);
+  const [choirImages, setChoirImages] = useState([]);
 
   const heroImages = [
     "/images/choir-hero-1.jpg",
@@ -46,6 +48,32 @@ export function HomePage() {
     return () => window.clearInterval(timer);
   }, [heroImages.length]);
 
+  const sectionImages =
+    choirImages.length > 0 ? choirImages : heroImages;
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setSectionImageIndex((index) => (index + 1) % sectionImages.length);
+    }, 7000);
+    return () => window.clearInterval(timer);
+  }, [sectionImages.length]);
+
+  const rotatingBackground = (
+    <>
+      {sectionImages.map((image, index) => (
+        <div
+          key={image}
+          className={`absolute inset-0 bg-cover bg-center transition-opacity duration-1000 ${
+            index === sectionImageIndex ? "opacity-22" : "opacity-0"
+          }`}
+          style={{ backgroundImage: `url("${image}")` }}
+          aria-hidden="true"
+        />
+      ))}
+      <div className="absolute inset-0 bg-[#faf8f4]/88" aria-hidden="true" />
+    </>
+  );
+
   useEffect(() => {
     Promise.all([
       api.get("/stats/"),
@@ -53,13 +81,15 @@ export function HomePage() {
       api.get("/practice-schedules/"),
       api.get("/leaders/?current=true"),
       api.get("/recordings/"),
+      api.get("/images/"),
     ])
-      .then(([stRes, evRes, scRes, ldRes, recRes]) => {
+      .then(([stRes, evRes, scRes, ldRes, recRes, imgRes]) => {
         setStats(stRes.data);
         setEvents(unwrapResults(evRes.data).slice(0, 3));
         setSchedules(unwrapResults(scRes.data));
         setLeaders(unwrapResults(ldRes.data).slice(0, 4));
         setRecordings(unwrapResults(recRes.data).slice(0, 4));
+        setChoirImages(unwrapResults(imgRes.data).map((image) => image.image_url).filter(Boolean));
       })
       .catch(() => {});
   }, []);
@@ -224,7 +254,8 @@ export function HomePage() {
 
       {/* Practice Schedule Strip */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-10">
-        <div className="choir-card p-6 sm:p-8">
+        {rotatingBackground}
+        <div className="choir-card p-6 sm:p-8 relative z-10">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
             <div>
               <div className="text-xs uppercase tracking-[0.18em] text-[#a87e28] font-bold mb-1">
@@ -343,8 +374,9 @@ export function HomePage() {
       )}
 
       {/* Featured Recordings + Upcoming Events */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-16 grid grid-cols-1 lg:grid-cols-5 gap-8">
-        <div className="lg:col-span-3">
+      <section className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 mt-16 grid grid-cols-1 lg:grid-cols-5 gap-8 overflow-hidden rounded-2xl">
+        {rotatingBackground}
+        <div className="lg:col-span-3 relative z-10">
           <div className="flex items-end justify-between mb-5">
             <div>
               <div className="text-xs uppercase tracking-[0.18em] text-[#a87e28] font-bold mb-1">
@@ -413,7 +445,7 @@ export function HomePage() {
           </div>
         </div>
 
-        <div className="lg:col-span-2">
+        <div className="lg:col-span-2 relative z-10">
           <div className="flex items-end justify-between mb-5">
             <div>
               <div className="text-xs uppercase tracking-[0.18em] text-[#a87e28] font-bold mb-1">
@@ -468,7 +500,8 @@ export function HomePage() {
 
       {/* Serving Leaders Preview */}
       {leaders.length > 0 && (
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-16">
+        <section className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 mt-16 overflow-hidden rounded-2xl">
+          {rotatingBackground}
           <div className="flex items-end justify-between mb-6">
             <div>
               <div className="text-xs uppercase tracking-[0.18em] text-[#a87e28] font-bold mb-1">
@@ -484,7 +517,7 @@ export function HomePage() {
               </Link>
             )}
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 relative z-10">
             {leaders.map((leader) => (
               <div key={leader.id} className="choir-card p-5 text-center hover:-translate-y-0.5">
                 {leader.photo_url ? (
