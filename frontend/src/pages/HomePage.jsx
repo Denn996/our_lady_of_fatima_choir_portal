@@ -90,12 +90,14 @@ export function HomePage() {
                     Join the Choir <ArrowRight className="w-4 h-4" />
                   </Link>
                 )}
-                <Link
-                  to="/music"
-                  className="btn-outline !bg-white/10 !text-white !border-white/25 hover:!bg-white/15 !py-3 !px-6"
-                >
-                  <Play className="w-4 h-4 text-[#e0b85a]" /> Listen &amp; Watch
-                </Link>
+                {isAuthenticated && (
+                  <Link
+                    to="/music"
+                    className="btn-outline !bg-white/10 !text-white !border-white/25 hover:!bg-white/15 !py-3 !px-6"
+                  >
+                    <Play className="w-4 h-4 text-[#e0b85a]" /> Listen &amp; Watch
+                  </Link>
+                )}
               </div>
 
               <div className="mt-10 grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -207,12 +209,14 @@ export function HomePage() {
                 Choir Practice Schedule
               </h2>
             </div>
-            <Link
-              to="/events"
-              className="text-sm font-semibold text-[#0f2544] hover:text-[#a87e28] inline-flex items-center gap-1"
-            >
-              View full calendar &amp; notices <ArrowRight className="w-4 h-4" />
-            </Link>
+            {isAuthenticated && (
+              <Link
+                to="/events"
+                className="text-sm font-semibold text-[#0f2544] hover:text-[#a87e28] inline-flex items-center gap-1"
+              >
+                View full calendar &amp; notices <ArrowRight className="w-4 h-4" />
+              </Link>
+            )}
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {schedules.map((slot) => {
@@ -277,6 +281,7 @@ export function HomePage() {
       </section>
 
       {/* Portal Feature Tiles */}
+      {isAuthenticated && (
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-16">
         <div className="text-center max-w-2xl mx-auto mb-10">
           <div className="text-xs uppercase tracking-[0.18em] text-[#a87e28] font-bold mb-1.5">
@@ -310,6 +315,7 @@ export function HomePage() {
           ))}
         </div>
       </section>
+      )}
 
       {/* Featured Recordings + Upcoming Events */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-16 grid grid-cols-1 lg:grid-cols-5 gap-8">
@@ -323,9 +329,11 @@ export function HomePage() {
                 Featured Recordings
               </h2>
             </div>
-            <Link to="/music" className="text-sm font-semibold text-[#0f2544] hover:text-[#a87e28]">
-              Open library →
-            </Link>
+            {isAuthenticated && (
+              <Link to="/music" className="text-sm font-semibold text-[#0f2544] hover:text-[#a87e28]">
+                Open library →
+              </Link>
+            )}
           </div>
           <div className="space-y-3">
             {recordings.map((rec) => {
@@ -390,9 +398,11 @@ export function HomePage() {
                 Upcoming Events
               </h2>
             </div>
-            <Link to="/events" className="text-sm font-semibold text-[#0f2544] hover:text-[#a87e28]">
-              All events →
-            </Link>
+            {isAuthenticated && (
+              <Link to="/events" className="text-sm font-semibold text-[#0f2544] hover:text-[#a87e28]">
+                All events →
+              </Link>
+            )}
           </div>
           <div className="space-y-4">
             {events.map((ev) => (
@@ -443,9 +453,11 @@ export function HomePage() {
                 Serving Choir Leaders
               </h2>
             </div>
-            <Link to="/leaders" className="text-sm font-semibold text-[#0f2544] hover:text-[#a87e28]">
-              Meet all leaders →
-            </Link>
+            {isAuthenticated && (
+              <Link to="/leaders" className="text-sm font-semibold text-[#0f2544] hover:text-[#a87e28]">
+                Meet all leaders →
+              </Link>
+            )}
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {leaders.map((leader) => (

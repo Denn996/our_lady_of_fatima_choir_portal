@@ -1,8 +1,11 @@
 import { Link } from "react-router-dom";
 import { MapPin, Clock, Music2 } from "lucide-react";
 import { ChoirLogo } from "./ChoirLogo";
+import { useAuth } from "../context/AuthContext";
 
 export function Footer() {
+  const { isAuthenticated } = useAuth();
+
   return (
     <footer className="bg-[#09172b] text-[#faf8f4]/85 border-t border-[#c89b3c]/30 mt-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
@@ -29,33 +32,35 @@ export function Footer() {
             <h4 className="font-display text-lg text-[#e0b85a] font-semibold mb-4">
               Portal Quick Links
             </h4>
-            <ul className="space-y-2 text-sm">
-              <li>
-                <Link to="/music" className="hover:text-[#e0b85a] transition">
-                  Music Recordings &amp; Videos
-                </Link>
-              </li>
-              <li>
-                <Link to="/notes" className="hover:text-[#e0b85a] transition">
-                  Sheet Music &amp; Training Notes
-                </Link>
-              </li>
-              <li>
-                <Link to="/gallery" className="hover:text-[#e0b85a] transition">
-                  Choir Photo Gallery
-                </Link>
-              </li>
-              <li>
-                <Link to="/events" className="hover:text-[#e0b85a] transition">
-                  Events &amp; Practice Schedule
-                </Link>
-              </li>
-              <li>
-                <Link to="/leaders" className="hover:text-[#e0b85a] transition">
-                  Serving Choir Leaders
-                </Link>
-              </li>
-            </ul>
+            {isAuthenticated ? (
+              <ul className="space-y-2 text-sm">
+                <li>
+                  <Link to="/music" className="hover:text-[#e0b85a] transition">
+                    Music Recordings &amp; Videos
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/notes" className="hover:text-[#e0b85a] transition">
+                    Sheet Music &amp; Training Notes
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/gallery" className="hover:text-[#e0b85a] transition">
+                    Choir Photo Gallery
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/events" className="hover:text-[#e0b85a] transition">
+                    Events &amp; Practice Schedule
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/leaders" className="hover:text-[#e0b85a] transition">
+                    Serving Choir Leaders
+                  </Link>
+                </li>
+              </ul>
+            ) : null}
           </div>
 
           <div>
@@ -84,7 +89,9 @@ export function Footer() {
             &copy; {new Date().getFullYear()} Our Lady of Fatima Taita Taveta
             University Choir.
           </span>
-          <span>Powered by React, Django REST Framework &amp; Neon PostegreSQL</span>
+          <span>
+            Developed by Gitau Dennis Njoroge, Software Developer &amp; Network Engineer
+          </span>
         </div>
       </div>
     </footer>

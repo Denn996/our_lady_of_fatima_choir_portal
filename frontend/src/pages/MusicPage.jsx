@@ -51,10 +51,20 @@ export function MusicPage() {
   const [loading, setLoading] = useState(true);
   const [activeVideo, setActiveVideo] = useState(null);
 
-  const { isApproved } = useAuth();
+  const { isAuthenticated, isApproved } = useAuth();
   const { currentTrack, isPlaying, playTrack } = usePlayer();
   const { showToast } = useToast();
   const navigate = useNavigate();
+
+  const handlePlayVideo = (video) => {
+    if (!isAuthenticated) {
+      navigate("/login", {
+        state: { from: { pathname: window.location.pathname } },
+      });
+      return;
+    }
+    setActiveVideo(video);
+  };
 
   const fetchMedia = async (query = search, cat = category, vf = voiceFocus) => {
     setLoading(true);
@@ -340,7 +350,7 @@ export function MusicPage() {
               <article key={vid.id} className="choir-card overflow-hidden flex flex-col">
                 <div className="relative aspect-video w-full bg-[#09172b] group overflow-hidden">
                   <button
-                    onClick={() => setActiveVideo(vid)}
+                    onClick={() => handlePlayVideo(vid)}
                     className="w-full h-full cursor-pointer block"
                     aria-label={`Play ${vid.title}`}
                   >
@@ -390,7 +400,7 @@ export function MusicPage() {
                   </div>
                   <div className="pt-3 border-t border-[#e7e0d2] flex flex-wrap items-center justify-between gap-2">
                     <button
-                      onClick={() => setActiveVideo(vid)}
+                      onClick={() => handlePlayVideo(vid)}
                       className="text-xs font-semibold text-[#0f2544] hover:text-[#a87e28] inline-flex items-center gap-1 cursor-pointer"
                     >
                       <Play className="w-3.5 h-3.5" /> Watch Now
@@ -415,6 +425,12 @@ export function MusicPage() {
                         target="_blank"
                         rel="noreferrer"
                         className="btn-outline !py-1.5 !px-3 !text-xs"
+                        onClick={(event) => {
+                          if (!isAuthenticated) {
+                            event.preventDefault();
+                            handlePlayVideo(vid);
+                          }
+                        }}
                       >
                         <ExternalLink className="w-3.5 h-3.5" /> Open Link
                       </a>

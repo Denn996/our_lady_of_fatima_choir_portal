@@ -1,8 +1,12 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "./AuthContext";
 
 const PlayerContext = createContext(null);
 
 export function PlayerProvider({ children }) {
+  const navigate = useNavigate();
+  const { isAuthenticated, loading: authLoading } = useAuth();
   const audioRef = useRef(null);
   const [queue, setQueue] = useState([]);
   const [currentIndex, setCurrentIndex] = useState(-1);
@@ -34,6 +38,13 @@ export function PlayerProvider({ children }) {
 
   const playTrack = useCallback(
     (track, list = null) => {
+      if (!authLoading && !isAuthenticated) {
+        navigate("/login", {
+          replace: false,
+          state: { from: { pathname: window.location.pathname } },
+        });
+        return;
+      }
       if (!track?.audio_url) return;
       if (currentTrack?.id === track.id) {
         setIsPlaying((prev) => {
@@ -53,7 +64,7 @@ export function PlayerProvider({ children }) {
       setCurrentTime(0);
       setIsPlaying(true);
     },
-    [currentTrack]
+    [authLoading, currentTrack, isAuthenticated, navigate]
   );
 
   const togglePlay = useCallback(() => {

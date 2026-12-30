@@ -15,8 +15,7 @@ import { ChoirLogo } from "./ChoirLogo";
 import { useAuth } from "../context/AuthContext";
 import { useBookmarks } from "../context/BookmarksContext";
 
-const NAV_LINKS = [
-  { to: "/", label: "Home" },
+const MEMBER_NAV_LINKS = [
   { to: "/music", label: "Music & Videos" },
   { to: "/notes", label: "Music Notes" },
   { to: "/gallery", label: "Gallery" },
@@ -24,11 +23,16 @@ const NAV_LINKS = [
   { to: "/leaders", label: "Leaders" },
 ];
 
+const NAV_LINKS = [{ to: "/", label: "Home" }, ...MEMBER_NAV_LINKS];
+
 export function Navbar({ onOpenSearch }) {
   const [open, setOpen] = useState(false);
   const { user, isAuthenticated, isAdmin, isTeacher, logout } = useAuth();
   const { totalSaved } = useBookmarks();
   const navigate = useNavigate();
+  const visibleNavLinks = isAuthenticated
+    ? NAV_LINKS
+    : NAV_LINKS.filter((item) => item.to === "/");
 
   const handleLogout = async () => {
     await logout();
@@ -60,7 +64,7 @@ export function Navbar({ onOpenSearch }) {
           </Link>
 
           <nav className="hidden xl:flex items-center gap-1">
-            {NAV_LINKS.map((item) => (
+            {visibleNavLinks.map((item) => (
               <NavLink key={item.to} to={item.to} end={item.to === "/"} className={linkClass}>
                 {item.label}
               </NavLink>
@@ -155,7 +159,7 @@ export function Navbar({ onOpenSearch }) {
 
       {open && (
         <div className="xl:hidden bg-[#09172b] border-t border-[#c89b3c]/25 px-4 py-4 space-y-1.5">
-          {NAV_LINKS.map((item) => (
+          {visibleNavLinks.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
