@@ -31,6 +31,20 @@ export function HomePage() {
   const [schedules, setSchedules] = useState([]);
   const [leaders, setLeaders] = useState([]);
   const [recordings, setRecordings] = useState([]);
+  const [heroImageIndex, setHeroImageIndex] = useState(0);
+
+  const heroImages = [
+    "/images/choir-hero-1.jpg",
+    "/images/choir-hero-2.jpg",
+    "/images/choir-hero-3.jpg",
+  ];
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setHeroImageIndex((index) => (index + 1) % heroImages.length);
+    }, 7000);
+    return () => window.clearInterval(timer);
+  }, [heroImages.length]);
 
   useEffect(() => {
     Promise.all([
@@ -58,6 +72,17 @@ export function HomePage() {
     <div>
       {/* Elevated Split Hero */}
       <section className="relative overflow-hidden bg-gradient-to-br from-[#09172b] via-[#0f2544] to-[#1a3a66] text-[#faf8f4]">
+        {heroImages.map((image, index) => (
+          <div
+            key={image}
+            className={`absolute inset-0 bg-cover bg-center transition-opacity duration-1000 ${
+              index === heroImageIndex ? "opacity-30" : "opacity-0"
+            }`}
+            style={{ backgroundImage: `url("${image}")` }}
+            aria-hidden="true"
+          />
+        ))}
+        <div className="absolute inset-0 bg-gradient-to-r from-[#09172b]/95 via-[#0f2544]/88 to-[#09172b]/75" />
         <div
           className="absolute inset-0 opacity-[0.12] pointer-events-none"
           style={{

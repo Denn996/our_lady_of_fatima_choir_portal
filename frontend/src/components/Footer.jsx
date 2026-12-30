@@ -1,10 +1,28 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { MapPin, Clock, Music2 } from "lucide-react";
 import { ChoirLogo } from "./ChoirLogo";
 import { useAuth } from "../context/AuthContext";
 
 export function Footer() {
   const { isAuthenticated } = useAuth();
+  const navigate = useNavigate();
+
+  const portalLinks = [
+    { to: "/music", label: "Music Recordings & Videos" },
+    { to: "/notes", label: "Sheet Music & Training Notes" },
+    { to: "/gallery", label: "Choir Photo Gallery" },
+    { to: "/events", label: "Events & Practice Schedule" },
+    { to: "/leaders", label: "Serving Choir Leaders" },
+  ];
+
+  const handlePortalLink = (event, path) => {
+    if (!isAuthenticated) {
+      event.preventDefault();
+      navigate("/login", {
+        state: { from: { pathname: path } },
+      });
+    }
+  };
 
   return (
     <footer className="bg-[#09172b] text-[#faf8f4]/85 border-t border-[#c89b3c]/30 mt-20">
@@ -32,35 +50,19 @@ export function Footer() {
             <h4 className="font-display text-lg text-[#e0b85a] font-semibold mb-4">
               Portal Quick Links
             </h4>
-            {isAuthenticated ? (
-              <ul className="space-y-2 text-sm">
-                <li>
-                  <Link to="/music" className="hover:text-[#e0b85a] transition">
-                    Music Recordings &amp; Videos
+            <ul className="space-y-2 text-sm">
+              {portalLinks.map(({ to, label }) => (
+                <li key={to}>
+                  <Link
+                    to={to}
+                    onClick={(event) => handlePortalLink(event, to)}
+                    className="hover:text-[#e0b85a] transition"
+                  >
+                    {label}
                   </Link>
                 </li>
-                <li>
-                  <Link to="/notes" className="hover:text-[#e0b85a] transition">
-                    Sheet Music &amp; Training Notes
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/gallery" className="hover:text-[#e0b85a] transition">
-                    Choir Photo Gallery
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/events" className="hover:text-[#e0b85a] transition">
-                    Events &amp; Practice Schedule
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/leaders" className="hover:text-[#e0b85a] transition">
-                    Serving Choir Leaders
-                  </Link>
-                </li>
-              </ul>
-            ) : null}
+              ))}
+            </ul>
           </div>
 
           <div>
