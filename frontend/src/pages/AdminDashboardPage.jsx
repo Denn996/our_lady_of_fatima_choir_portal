@@ -343,6 +343,22 @@ export function AdminDashboardPage() {
               ))}
             </div>
 
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              {[
+                { label: "Total Members", value: stats?.members_count ?? 0 },
+                { label: "Total Recordings", value: stats?.recordings_count ?? 0 },
+                { label: "Total Music Notes", value: stats?.music_notes_count ?? 0 },
+                { label: "Videos & Photos", value: stats?.videos_and_photos_count ?? 0 },
+              ].map((card) => (
+                <div key={card.label} className="choir-card p-5">
+                  <div className="text-xs font-semibold text-[#1e242b]/60">{card.label}</div>
+                  <div className="font-display text-4xl font-bold mt-1 text-[#0f2544] tabular-nums">
+                    {card.value}
+                  </div>
+                </div>
+              ))}
+            </div>
+
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Downloads Breakdown Bar Chart */}
               <div className="choir-card p-6">

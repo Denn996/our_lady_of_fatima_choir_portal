@@ -384,6 +384,9 @@ class PortalStatsView(APIView):
             "recordings_count": MusicRecording.objects.count(),
             "videos_count": MusicVideo.objects.count(),
             "images_count": ChoirImage.objects.count(),
+            "videos_and_photos_count": (
+                MusicVideo.objects.count() + ChoirImage.objects.count()
+            ),
             "music_notes_count": MusicNote.objects.count(),
             "upcoming_events_count": Event.objects.filter(
                 is_published=True, event_date__gte=today

@@ -55,6 +55,7 @@ export function MemberPortalPage() {
   const [videos, setVideos] = useState([]);
   const [images, setImages] = useState([]);
   const [members, setMembers] = useState([]);
+  const [stats, setStats] = useState(null);
   const [voiceFilter, setVoiceFilter] = useState("");
   const [avatarFile, setAvatarFile] = useState(null);
 
@@ -70,18 +71,20 @@ export function MemberPortalPage() {
 
   const loadAll = async () => {
     try {
-      const [n, r, v, i, m] = await Promise.all([
+      const [n, r, v, i, m, s] = await Promise.all([
         api.get("/music-notes/"),
         api.get("/recordings/"),
         api.get("/videos/"),
         api.get("/gallery/"),
         api.get("/auth/members/", { params: voiceFilter ? { voice_part: voiceFilter } : {} }),
+        api.get("/stats/"),
       ]);
       setNotes(unwrapResults(n.data));
       setRecordings(unwrapResults(r.data));
       setVideos(unwrapResults(v.data));
       setImages(unwrapResults(i.data));
       setMembers(unwrapResults(m.data));
+      setStats(s.data);
     } catch (err) {
       showToast(extractErrorMessage(err), "error");
     }
@@ -143,6 +146,23 @@ export function MemberPortalPage() {
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-7">
+          {[
+            { label: "Total Members", value: stats?.members_count, icon: Users },
+            { label: "Total Recordings", value: stats?.recordings_count, icon: Headphones },
+            { label: "Total Music Notes", value: stats?.music_notes_count, icon: FileMusic },
+            { label: "Videos & Photos", value: stats?.videos_and_photos_count, icon: ImageIcon },
+          ].map(({ label, value, icon: Icon }) => (
+            <div key={label} className="choir-card p-4 sm:p-5">
+              <Icon className="w-5 h-5 text-[#c89b3c] mb-2" />
+              <div className="font-display text-3xl font-bold text-[#0f2544] tabular-nums">
+                {value ?? "—"}
+              </div>
+              <div className="text-xs sm:text-sm text-[#1e242b]/65 mt-1">{label}</div>
+            </div>
+          ))}
+        </div>
+
         <div className="flex flex-wrap gap-2 mb-7 border-b border-[#e7e0d2] pb-4 no-print">
           {TABS.map(({ id, label, icon: Icon }) => (
             <button
